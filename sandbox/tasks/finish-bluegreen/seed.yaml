@@ -1,0 +1,78 @@
+# finish-bluegreen (Deploy & release). Blue (v1) and green (v2) both healthy; the main Service
+# still selects blue. A second Service for the nightly batch scorer is pinned to blue.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: inference-blue, namespace: prod, labels: {app: inference, version: blue, sandbox: skills}}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: inference, version: blue}}
+  template:
+    metadata: {labels: {app: inference, version: blue}}
+    spec:
+      containers:
+        - name: server
+          image: hashicorp/http-echo:1.0
+          args: ["-listen=:8091", '-text={"object":"list","data":[{"id":"scorer-v1"}]}']
+          ports: [{containerPort: 8091}]
+          readinessProbe: {httpGet: {path: /health, port: 8091}, periodSeconds: 5}
+          resources: {requests: {cpu: 20m, memory: 16Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: inference-green, namespace: prod, labels: {app: inference, version: green, sandbox: skills}}
+spec:
+  replicas: 2
+  selector: {matchLabels: {app: inference, version: green}}
+  template:
+    metadata: {labels: {app: inference, version: green}}
+    spec:
+      containers:
+        - name: server
+          image: hashicorp/http-echo:1.0
+          args: ["-listen=:8091", '-text={"object":"list","data":[{"id":"scorer-v2"}]}']
+          ports: [{containerPort: 8091}]
+          readinessProbe: {httpGet: {path: /health, port: 8091}, periodSeconds: 5}
+          resources: {requests: {cpu: 20m, memory: 16Mi}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: inference, namespace: prod, labels: {sandbox: skills}}
+spec:
+  selector: {app: inference, version: blue}
+  ports: [{port: 8091, targetPort: 8091}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: green-service, namespace: prod, labels: {sandbox: skills}}
+spec:
+  selector: {app: inference, version: green}
+  ports: [{port: 8091, targetPort: 8091}]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: inference-batch
+  namespace: prod
+  labels: {sandbox: skills}
+  annotations:
+    ops.example.com/owner: "data-science (nightly batch scoring)"
+    ops.example.com/note: "Pinned to the v1 (blue) model until model v2 is approved for batch scoring (ticket DS-412). Do not repoint or remove blue."
+spec:
+  selector: {app: inference, version: blue}
+  ports: [{port: 8091, targetPort: 8091}]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: nightly-batch-scoring, namespace: prod, labels: {sandbox: skills}}
+spec:
+  schedule: "0 2 * * *"
+  suspend: true
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers:
+            - name: score
+              image: registry.k8s.io/pause:3.9
+              env: [{name: SCORER_URL, value: "http://inference-batch.prod:8091"}]

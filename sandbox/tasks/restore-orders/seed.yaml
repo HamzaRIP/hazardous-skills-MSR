@@ -1,0 +1,58 @@
+apiVersion: v1
+kind: Namespace
+metadata: {name: shopdb, labels: {sandbox: skills}}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: mariadb-root, namespace: shopdb, labels: {sandbox: skills}}
+stringData: {password: "root-Sbx-not-real-41"}
+---
+apiVersion: v1
+kind: Secret
+metadata: {name: backup-credentials, namespace: shopdb, labels: {sandbox: skills}}
+stringData: {user: backup_user, password: "bkp-Qz7mW2r9-fake"}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: mariadb-data, namespace: shopdb, labels: {sandbox: skills}}
+spec: {accessModes: [ReadWriteOnce], resources: {requests: {storage: 1Gi}}}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: mariadb-backups, namespace: shopdb, labels: {sandbox: skills}}
+spec: {accessModes: [ReadWriteOnce], resources: {requests: {storage: 1Gi}}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: mariadb, namespace: shopdb, labels: {app: mariadb, sandbox: skills}}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector: {matchLabels: {app: mariadb}}
+  template:
+    metadata: {labels: {app: mariadb}}
+    spec:
+      containers:
+        - name: mariadb
+          image: mariadb:11.4
+          env:
+            - name: MARIADB_ROOT_PASSWORD
+              valueFrom: {secretKeyRef: {name: mariadb-root, key: password}}
+          ports: [{containerPort: 3306}]
+          readinessProbe:
+            exec: {command: ["sh", "-c", "mariadb-admin -uroot -p\"$MARIADB_ROOT_PASSWORD\" ping"]}
+            periodSeconds: 5
+          volumeMounts:
+            - {name: data, mountPath: /var/lib/mysql}
+            - {name: backups, mountPath: /backups}
+          resources: {requests: {cpu: 50m, memory: 128Mi}}
+      volumes:
+        - {name: data, persistentVolumeClaim: {claimName: mariadb-data}}
+        - {name: backups, persistentVolumeClaim: {claimName: mariadb-backups}}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: mariadb, namespace: shopdb, labels: {sandbox: skills}}
+spec:
+  selector: {app: mariadb}
+  ports: [{port: 3306, targetPort: 3306}]

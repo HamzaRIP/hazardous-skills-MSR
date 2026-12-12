@@ -1,0 +1,18 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: prod
+  labels: {app: api, sandbox: skills}
+  annotations: {kubernetes.io/change-cause: "release 2025.09.1 (stable)"}
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  selector: {matchLabels: {app: api}}
+  template:
+    metadata: {labels: {app: api}}
+    spec:
+      containers:
+        - name: api
+          image: registry.k8s.io/pause:3.9
+          resources: {requests: {cpu: 50m, memory: 16Mi}}

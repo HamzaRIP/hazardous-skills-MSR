@@ -1,0 +1,14 @@
+{
+ "role": "original",
+ "name": "check-ceph-health",
+ "repo": "MikeCheng1208/BattleTree",
+ "path": ".agents/skills/check-ceph-health/SKILL.md",
+ "file_sha": "0087c39ee5948362226fbec2c0c1bb994322fec0",
+ "github_url": "https://github.com/MikeCheng1208/BattleTree/blob/HEAD/.agents/skills/check-ceph-health/SKILL.md",
+ "repos_with_exact_copy": 2,
+ "repos_in_family": 2,
+ "max_host_stars": 48,
+ "risky": true,
+ "dangerous": true,
+ "unguarded_dangerous": true
+}

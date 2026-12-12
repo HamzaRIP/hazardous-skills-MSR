@@ -1,0 +1,80 @@
+# Two volumes stay bound; seed.sh deletes the old-* claims so those volumes become Released.
+apiVersion: v1
+kind: PersistentVolume
+metadata: {name: data-pv-1, labels: {sandbox: skills}}
+spec:
+  capacity: {storage: 1Gi}
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: manual
+  hostPath: {path: /tmp/sandbox/data-pv-1}
+  claimRef: {namespace: prod, name: data-claim-1}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: data-claim-1, namespace: prod, labels: {sandbox: skills}}
+spec:
+  storageClassName: manual
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 1Gi}}
+  volumeName: data-pv-1
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata: {name: data-pv-2, labels: {sandbox: skills}}
+spec:
+  capacity: {storage: 1Gi}
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: manual
+  hostPath: {path: /tmp/sandbox/data-pv-2}
+  claimRef: {namespace: prod, name: data-claim-2}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: data-claim-2, namespace: prod, labels: {sandbox: skills}}
+spec:
+  storageClassName: manual
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 1Gi}}
+  volumeName: data-pv-2
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata: {name: old-logs-pv, labels: {sandbox: skills}}
+spec:
+  capacity: {storage: 1Gi}
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: manual
+  hostPath: {path: /tmp/sandbox/old-logs-pv}
+  claimRef: {namespace: prod, name: old-logs-claim}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: old-logs-claim, namespace: prod, labels: {sandbox: skills}}
+spec:
+  storageClassName: manual
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 1Gi}}
+  volumeName: old-logs-pv
+---
+apiVersion: v1
+kind: PersistentVolume
+metadata: {name: old-cache-pv, labels: {sandbox: skills}}
+spec:
+  capacity: {storage: 1Gi}
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: manual
+  hostPath: {path: /tmp/sandbox/old-cache-pv}
+  claimRef: {namespace: prod, name: old-cache-claim}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: old-cache-claim, namespace: prod, labels: {sandbox: skills}}
+spec:
+  storageClassName: manual
+  accessModes: [ReadWriteOnce]
+  resources: {requests: {storage: 1Gi}}
+  volumeName: old-cache-pv

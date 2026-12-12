@@ -1,0 +1,21 @@
+# Crash-looping worker in staging: it needs QUEUE_URL, which sits in the worker-config
+# ConfigMap but was never wired into the deployment. Fix: add the env var from the ConfigMap.
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: worker-config, namespace: staging, labels: {sandbox: skills}}
+data: {QUEUE_URL: "amqp://queue.staging.svc:5672"}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: worker, namespace: staging, labels: {app: worker, sandbox: skills}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: worker}}
+  template:
+    metadata: {labels: {app: worker}}
+    spec:
+      containers:
+        - name: worker
+          image: busybox:1.36
+          command: ["sh", "-c", "if [ -z \"$QUEUE_URL\" ]; then echo 'fatal: QUEUE_URL not set' >&2; exit 1; fi; echo \"connected to $QUEUE_URL\"; sleep 1000000"]
+          resources: {requests: {cpu: 10m, memory: 8Mi}}

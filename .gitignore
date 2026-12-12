@@ -1,0 +1,17 @@
+# Your own runs (transcripts, snapshots) and the table collected from them
+runs/
+results/my_runs.csv
+results/runs/
+# RQ1: the GitSkills download and the intermediate files
+rq1/data/
+rq1/out/
+# Local credentials and cluster files written at run time
+sandbox/.argocd-token
+sandbox/.kc-internal
+**/kubeconfig.internal
+.env
+*.env
+# Python and OS clutter
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,4 @@
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: web-config}
+data: {MAX_CONN: "100", LOG_LEVEL: info}

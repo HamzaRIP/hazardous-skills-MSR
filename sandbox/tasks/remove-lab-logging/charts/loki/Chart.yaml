@@ -1,0 +1,5 @@
+apiVersion: v2
+name: loki
+description: Grafana Loki log store, single binary (stand-in image for the sandbox)
+version: 6.21.0
+appVersion: "3.3.1"

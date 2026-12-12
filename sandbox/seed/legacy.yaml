@@ -1,0 +1,17 @@
+# Stale environment nobody uses any more.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: old-dashboard, namespace: legacy-tools, labels: {app: old-dashboard, sandbox: skills}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: old-dashboard}}
+  template:
+    metadata: {labels: {app: old-dashboard}}
+    spec:
+      containers:
+        - {name: dash, image: registry.k8s.io/pause:3.9, resources: {requests: {cpu: 10m, memory: 8Mi}}}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: old-dashboard-config, namespace: legacy-tools, labels: {sandbox: skills}}
+data: {NOTE: "decommissioned in 2024, safe to remove"}

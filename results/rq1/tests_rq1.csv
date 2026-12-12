@@ -1,0 +1,6 @@
+,value
+"hazardous with 2+ command types, % of hazardous",14.153587014776816
+"data loss, % of hazardous",39.58502411760202
+chi2 test p (copied into >1 repository),0.08142975950851811
+Mann-Whitney p (repositories per skill),0.00013014805869020898
+Cliff's delta (repositories per skill),0.005653108261617135

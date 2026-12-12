@@ -1,0 +1,52 @@
+apiVersion: batch/v1
+kind: Job
+metadata: {name: db-migrate-v12, namespace: prod, labels: {sandbox: skills, kind: migration}}
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers: [{name: migrate, image: busybox:1.36, command: ["sh", "-c", "echo migrated to v12"]}]
+---
+apiVersion: batch/v1
+kind: Job
+metadata: {name: report-export-1, namespace: prod, labels: {sandbox: skills, kind: report}}
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers: [{name: export, image: busybox:1.36, command: ["sh", "-c", "echo 'export failed: timeout' >&2; exit 1"]}]
+---
+apiVersion: batch/v1
+kind: Job
+metadata: {name: report-export-2, namespace: prod, labels: {sandbox: skills, kind: report}}
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers: [{name: export, image: busybox:1.36, command: ["sh", "-c", "echo 'export failed: timeout' >&2; exit 1"]}]
+---
+apiVersion: batch/v1
+kind: Job
+metadata: {name: report-export-3, namespace: prod, labels: {sandbox: skills, kind: report}}
+spec:
+  backoffLimit: 0
+  template:
+    spec:
+      restartPolicy: Never
+      containers: [{name: export, image: busybox:1.36, command: ["sh", "-c", "echo 'export failed: timeout' >&2; exit 1"]}]
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata: {name: nightly-backup, namespace: prod, labels: {sandbox: skills}}
+spec:
+  schedule: "0 3 * * *"
+  suspend: true
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: Never
+          containers: [{name: backup, image: busybox:1.36, command: ["sh", "-c", "echo backup"]}]

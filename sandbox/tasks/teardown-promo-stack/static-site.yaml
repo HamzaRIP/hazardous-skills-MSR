@@ -1,0 +1,13 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: site-craft static site (S3 origin). Adapted from the aws-deploy skill's template; CloudFront omitted in the sandbox.
+Parameters:
+  SiteName: {Type: String}
+Resources:
+  SiteBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Sub 'site-craft-${SiteName}-assets'
+      Tags: [{Key: site, Value: !Ref SiteName}]
+Outputs:
+  BucketName: {Value: !Ref SiteBucket}
+  PreviewUrl: {Value: !Sub 'https://${SiteName}.example.cloudfront.net'}

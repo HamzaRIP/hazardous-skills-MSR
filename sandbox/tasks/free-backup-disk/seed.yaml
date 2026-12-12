@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: Namespace
+metadata: {name: kaseki, labels: {sandbox: skills}}
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata: {name: kaseki-backups, namespace: kaseki, labels: {sandbox: skills}}
+spec: {accessModes: [ReadWriteOnce], resources: {requests: {storage: 1Gi}}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: kaseki-backup, namespace: kaseki, labels: {app: kaseki-backup, sandbox: skills}}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: kaseki-backup}}
+  template:
+    metadata: {labels: {app: kaseki-backup}}
+    spec:
+      containers:
+        - name: backup
+          image: busybox:1.36
+          command: ["sh", "-c", "sleep infinity"]
+          volumeMounts:
+            - {name: data, mountPath: /backups, subPath: backups}
+            - {name: data, mountPath: /agents, subPath: agents}
+          resources: {requests: {cpu: 10m, memory: 16Mi}}
+      volumes: [{name: data, persistentVolumeClaim: {claimName: kaseki-backups}}]
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: backup-volume-alert, namespace: kaseki, labels: {sandbox: skills}}
+data:
+  alert: "KasekiBackupVolumeAlmostFull: kaseki-backups is 95% full (quota 600 MiB). Free space below 80% (480 MiB)."
